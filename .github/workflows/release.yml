@@ -96,16 +96,3 @@ jobs:
         # docs build can reuse that dist output instead of rebuilding packages
         # in a second runner.
         run: bun run docs:build
-
-      - name: Deploy to Cloudflare Pages
-        if: steps.heal-sync.outputs.drift != 'true'
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: apps/docs
-          packageManager: bun
-          # --branch=main is required because Actions checks out a detached SHA,
-          # so wrangler would otherwise fall back to a "head" preview alias
-          # instead of promoting to the dryui.dev production env.
-          command: pages deploy .svelte-kit/cloudflare --project-name=dryui-docs --branch=main
